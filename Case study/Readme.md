@@ -195,4 +195,3 @@ flowchart TD
    Computes `overall_confidence = 0.5 * consistency + 0.5 * retrieval`. `ContextBuilder` requires `overall_confidence >= 0.65` and `retrieval_score >= 0.30`, filters out low-relevance chunks, and caps the final prompt context to the **top 2** sources (`max_sources=2`).
 6. **Constrained Generation & Fallback ([`src/generation/constrained_generator.py`](src/generation/constrained_generator.py), [`src/generation/fallback_handler.py`](src/generation/fallback_handler.py), [`src/main.py`](src/main.py)):**
    Sends the grounded prompt to local Ollama via `stdin`, strips any `<think>` or meta-commentary in `_clean_answer()`, parses inline `[ID]` citations (`[1]`, `[1, 2]`, `[cite: 1]`, `[Source 1]`), checks `FallbackHandler` (`peak_score < 0.65` or insufficient evidence), and prints the answer alongside deduplicated `📚 Sources:` in the terminal.
-
