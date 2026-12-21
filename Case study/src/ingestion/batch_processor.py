@@ -246,7 +246,11 @@ class BatchProcessor:
             else:
                 result.status = "success"
                 result.chunks_created = ingest_result.get("chunks_created", 0)
-                result.exact_duplicates = ingest_result.get("duplicates_removed", 0)
+                if "exact_duplicates" in ingest_result or "near_duplicates" in ingest_result:
+                    result.exact_duplicates = ingest_result.get("exact_duplicates", 0)
+                    result.near_duplicates = ingest_result.get("near_duplicates", 0)
+                else:
+                    result.exact_duplicates = ingest_result.get("duplicates_removed", 0)
                 result.version = ingest_result.get("version", 1)
 
         except FileNotFoundError as exc:

@@ -50,21 +50,28 @@ class SourceConfidenceScorer:
         consistency_threshold: float = None
     ):
         self.freshness_decay_days = (
-            freshness_decay_days or settings.confidence.freshness_decay_days
+            freshness_decay_days
+            if freshness_decay_days is not None
+            else settings.confidence.freshness_decay_days
         )
         self.min_trust_score = (
-            min_trust_score or settings.confidence.min_source_trust
+            min_trust_score
+            if min_trust_score is not None
+            else settings.confidence.min_source_trust
         )
         self.consistency_threshold = (
-            consistency_threshold or settings.confidence.consistency_threshold
+            consistency_threshold
+            if consistency_threshold is not None
+            else settings.confidence.consistency_threshold
         )
-        
-        # Weights for combining scores
+
+        # Score strictly by calibrated cross-encoder retrieval relevance so a dummy
+        # doc_id-count constant cannot inflate weak matches past min_retrieval_score.
         self.weights = {
-            'freshness': 0,
-            'trust': 0,
-            'consistency': 0.5,
-            'retrieval': 0.5
+            'freshness': 0.0,
+            'trust': 0.0,
+            'consistency': 0.0,
+            'retrieval': 1.0
         }
         
     def score_results(
@@ -121,7 +128,7 @@ class SourceConfidenceScorer:
             final_results.append(ScoredResult(
                 result=item['result'],
                 confidence=confidence,
-                final_score=confidence.overall_confidence * item['retrieval']
+                final_score=confidence.overall_confidence
             ))
             
         # Sort by final score

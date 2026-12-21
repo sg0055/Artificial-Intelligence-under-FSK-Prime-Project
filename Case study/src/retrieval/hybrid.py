@@ -55,8 +55,8 @@ class HybridRetriever:
         self.bm25_index = bm25_index
         self.chunk_store = chunk_store
         
-        self.bm25_weight = bm25_weight or settings.retrieval.bm25_weight
-        self.semantic_weight = semantic_weight or settings.retrieval.semantic_weight
+        self.bm25_weight = bm25_weight if bm25_weight is not None else settings.retrieval.bm25_weight
+        self.semantic_weight = semantic_weight if semantic_weight is not None else settings.retrieval.semantic_weight
         self.rrf_k = rrf_k
         
     def retrieve(
@@ -78,7 +78,7 @@ class HybridRetriever:
         Returns:
             List of RetrievalResult sorted by combined score
         """
-        top_k = top_k or settings.retrieval.final_top_k
+        top_k = top_k if top_k is not None else settings.retrieval.final_top_k
         initial_k = settings.retrieval.initial_candidates
         
         semantic_results = {}

@@ -45,19 +45,16 @@ class ContextBuilder:
     
     def __init__(
         self,
-        max_tokens: int = 4000,
+        max_tokens: int = 2500,
         max_sources: int = 3,
         min_confidence: float = None,
-        min_retrieval_score: float = 0.30
+        min_retrieval_score: float = None
     ):
         self.max_tokens = max_tokens
         self.max_sources = max_sources
-        self.min_confidence = (
-            min_confidence
-            if min_confidence is not None
-            else settings.confidence.min_retrieval_score
-        )
-        self.min_retrieval_score = min_retrieval_score
+        threshold = settings.confidence.min_retrieval_score
+        self.min_confidence = min_confidence if min_confidence is not None else threshold
+        self.min_retrieval_score = min_retrieval_score if min_retrieval_score is not None else threshold
         
     def _get_token_count(self, text: str) -> int:
         """Accurately compute token payload footprint."""
@@ -129,7 +126,8 @@ class ContextBuilder:
         
        
         sources_meta = "\n\n=== SOURCE DIRECTORY ===\n" + self._format_sources(sources)
-        final_context_str += sources_meta
+        if sources:
+            final_context_str += sources_meta
         #print("=== DEBUG CONTEXT SENT TO LLM ===")
         #print(final_context_str)   
         return PreparedContext(
@@ -140,26 +138,21 @@ class ContextBuilder:
         )
         
     def _format_sources(self, sources: list[SourceReference]) -> str:
-        """Creates the directory at the bottom of the prompt to enforce strict citation mapping."""
+        """Creates a concise directory at the bottom of the prompt for citation mapping."""
         lines = []
         for source in sources:
+            leaf = source.section.split('>')[-1].strip() if source.section else 'General Rules'
             conf_pct = int(source.confidence * 100)
-            lines.append(
-                f"- ID [{source.ref_id}] -> Document: {source.doc_title} "
-                f"| Section: {source.section} [Relevance Match Confidence: {conf_pct}%]"
-            )
-            
+            lines.append(f"[{source.ref_id}] {source.doc_title} — {leaf} ({conf_pct}%)")
+
         return '\n'.join(lines)
-    
+
     def _assess_sufficiency(self, scored_results: list[ScoredResult]) -> bool:
         if not scored_results:
             return False
 
-        top_conf = scored_results[0].confidence
-        best_overall = top_conf.overall_confidence if hasattr(top_conf, 'overall_confidence') else 0.0
-        best_retrieval = top_conf.retrieval_score if hasattr(top_conf, 'retrieval_score') else 0.0
-
-        return (
-            best_overall >= self.min_confidence
-            and best_retrieval >= self.min_retrieval_score
+        return any(
+            getattr(scored.confidence, 'overall_confidence', 0.0) >= self.min_confidence
+            and getattr(scored.confidence, 'retrieval_score', 0.0) >= self.min_retrieval_score
+            for scored in scored_results
         )

@@ -87,7 +87,7 @@ class ConstrainedGenerator:
         citations_used = self._extract_citations(answer, context)
         
         
-        if "cannot answer this" in answer.lower():
+        if self._is_full_refusal(answer):
             confidence_label = f"REFUSED (Best Context Match: {peak_score * 100:.0f}%)"
         else:
             confidence_label = f"SUCCESS (Peak Relevance Match: {peak_score * 100:.0f}%)"
@@ -115,9 +115,22 @@ class ConstrainedGenerator:
             peak_score=peak_score
         )
     
+    def _is_full_refusal(self, answer: str) -> bool:
+        """Return True only when the entire answer is a refusal (not a partial compound answer)."""
+        normalized = re.sub(r'\s+', ' ', (answer or '').strip().lower()).rstrip('.')
+        if not normalized:
+            return False
+        return (
+            normalized == "i cannot answer this based on the provided documents"
+            or (
+                normalized.startswith("i cannot answer this")
+                and len(normalized) <= 140
+            )
+        )
+
     def _clean_answer(self, answer: str) -> str:
-        """Strip <think> blocks and LLM meta-commentary about clause relevance or user intent."""
-        cleaned = re.sub(r'<think>.*?</think>', '', answer, flags=re.DOTALL | re.IGNORECASE).strip()
+        """Strip <think> blocks and LLM meta-commentary while preserving markdown indentation and abbreviations."""
+        cleaned = re.sub(r'<think>.*?</think>', '', answer, flags=re.DOTALL | re.IGNORECASE).strip("\r\n")
 
         meta_sentence_pattern = re.compile(
             r'^\s*(?:'
@@ -128,16 +141,25 @@ class ConstrainedGenerator:
             re.IGNORECASE
         )
 
+        # Avoid splitting on abbreviations (Rs., No., e.g., i.e.) or numbered list prefixes (1., 2.)
+        sentence_split_re = re.compile(
+            r'(?<!\bRs)(?<!\bNo)(?<!\be\.g)(?<!\bi\.e)(?<!\b\d)(?<=[.!?])\s+'
+        )
+
         kept_lines = []
         for line in cleaned.splitlines():
-            sentences = re.split(r'(?<=[.!?])\s+', line.strip())
+            if not line.strip():
+                kept_lines.append("")
+                continue
+
+            leading_ws = line[:len(line) - len(line.lstrip())]
+            stripped = line.strip()
+            sentences = sentence_split_re.split(stripped)
             kept_sentences = [s for s in sentences if s and not meta_sentence_pattern.match(s)]
             if kept_sentences:
-                kept_lines.append(" ".join(kept_sentences))
-            elif not line.strip():
-                kept_lines.append("")
+                kept_lines.append(leading_ws + " ".join(kept_sentences))
 
-        result = "\n".join(kept_lines).strip()
+        result = "\n".join(kept_lines).strip("\r\n")
         result = re.sub(r'\n{3,}', '\n\n', result)
         return result if result else cleaned
 
@@ -153,6 +175,7 @@ class ConstrainedGenerator:
             "options": {
                 "temperature": self.temperature,
                 "num_predict": self.max_tokens,
+                "num_ctx": 4096,
             },
         }
         data = json.dumps(payload).encode("utf-8")

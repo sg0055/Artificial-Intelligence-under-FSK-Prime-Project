@@ -38,11 +38,12 @@ class RetrievalConfig(BaseSettings):
 
 class ConfidenceConfig(BaseSettings):
     """Thresholds for hallucination prevention."""
-    min_retrieval_score: float = 0.65  
+    # Calibrated directly against cross-encoder retrieval_score (0.0-1.0)
+    min_retrieval_score: float = 0.45  
     min_source_trust: float = 0.5
     freshness_decay_days: int = 365 
     consistency_threshold: float = 0.7  
-    citation_required: bool = True
+    citation_required: bool = False
     force_fallback: bool = False
     debug_mode: bool = False
     
@@ -66,7 +67,7 @@ class LLMConfig(BaseSettings):
     """LLM configuration for local Ollama generation."""
 
     model_name: str = Field(default="qwen2.5:1.5b-instruct", alias="OLLAMA_MODEL")
-    temperature: float = 0.1
+    temperature: float = 0.0
     max_tokens: int = 1000
 
     model_config = SettingsConfigDict(env_file=".env", extra="ignore", populate_by_name=True)

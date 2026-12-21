@@ -38,7 +38,7 @@ class CacheManager:
         max_memory_items: int = 1000,
         default_ttl: int = 3600
     ):
-        self.max_memory_items = max_memory_items or settings.cache.max_cache_size
+        self.max_memory_items = max_memory_items if max_memory_items is not None else settings.cache.max_cache_size
         self.default_ttl = default_ttl
         
         # In-memory cache
@@ -81,7 +81,7 @@ class CacheManager:
         if not settings.cache.enabled:
             return
 
-        ttl = ttl or self.default_ttl
+        ttl = ttl if ttl is not None else self.default_ttl
         self._set_memory(key, value, ttl)
                 
     def _set_memory(self, key: str, value: Any, ttl: int):

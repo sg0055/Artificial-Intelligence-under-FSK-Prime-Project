@@ -114,13 +114,11 @@ class FallbackHandler:
        
         if reason == FallbackReason.CITATION_VALIDATION_FAILED:
             message = (
-                "⚠️ Fallback triggered: citation_validation_failed\n\n"
                 "I generated a response, but it failed strict grounding verification. "
                 "To maintain absolute factual accuracy, the answer was withheld."
             )
         elif reason == FallbackReason.INSUFFICIENT_COVERAGE:
             message = (
-                "⚠️ Fallback triggered: insufficient_citation_coverage\n\n"
                 "The available information doesn't sufficiently cover your question. "
                 "Key aspects aren't fully addressed within the source documents."
             )

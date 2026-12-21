@@ -39,6 +39,7 @@ class QueryResponse:
     is_fallback: bool
     fallback_reason: Optional[str]
     raw_confidence: float = 0.0
+    citations_explicit: bool = True
     
 
 class HallucinationProofRAG:
@@ -89,7 +90,10 @@ class HallucinationProofRAG:
         # Generation
         self.context_builder = ContextBuilder()
         self.generator = ConstrainedGenerator()
-        self.citation_validator = CitationValidator(require_all_claims_cited=True)
+        self.citation_validator = CitationValidator(
+            require_all_claims_cited=settings.confidence.citation_required,
+            min_citation_coverage=0.1 if settings.confidence.citation_required else 0.0
+        )
         self.fallback_handler = FallbackHandler()
         
         # Infrastructure
@@ -253,6 +257,8 @@ class HallucinationProofRAG:
             'doc_id': parsed.metadata.doc_id,
             'version': version.version_number,
             'chunks_created': len(chunks),
+            'exact_duplicates': dedup_result.exact_duplicates,
+            'near_duplicates': dedup_result.near_duplicates,
             'duplicates_removed': dedup_result.exact_duplicates + dedup_result.near_duplicates
         }
 
@@ -266,23 +272,23 @@ class HallucinationProofRAG:
         )
     
     def _update_indexes(self, chunks: list[Chunk], embeddings, chunk_ids: list[str]):
-        """Update retrieval indexes with new chunks (incremental)."""
-        
+        """Update BM25 and FAISS indexes independently so chunk IDs and vectors never misalign."""
         if not self.bm25_index.is_built:
-            
             all_chunks = list(self.chunk_store.values())
             self.bm25_index.build_index(all_chunks)
             logger.info(f"Built BM25 index with {len(all_chunks)} chunks")
-            
-            
-            all_chunk_ids = [c.chunk_id for c in all_chunks]
-            self.ann_index.build_index(embeddings, all_chunk_ids)
-            logger.info(f"Built FAISS index with {len(all_chunk_ids)} vectors")
         else:
-            
             self.bm25_index.add_documents(chunks)
             logger.info(f"Added {len(chunks)} new documents to BM25 index")
-            
+
+        if not self.ann_index.is_built:
+            if len(embeddings) != len(chunk_ids):
+                raise ValueError(
+                    f"Embedding/chunk_id count mismatch: {len(embeddings)} != {len(chunk_ids)}"
+                )
+            self.ann_index.build_index(embeddings, chunk_ids)
+            logger.info(f"Built FAISS index with {len(chunk_ids)} vectors")
+        else:
             self.ann_index.add_vectors(embeddings, chunk_ids)
             logger.info(f"Added {len(chunk_ids)} new embeddings to FAISS index")
         
@@ -297,8 +303,15 @@ class HallucinationProofRAG:
         
         if settings.confidence.force_fallback:
             reason = FallbackReason.NO_RELEVANT_DOCS
-            fallback = self.fallback_handler.generate_fallback(
-                reason, query, PreparedContext(context_text="", sources=[], total_tokens_estimate=0, sufficient_evidence=False)
+            empty_ctx = PreparedContext(
+                context_text="",
+                sources=[],
+                total_tokens_estimate=0,
+                sufficient_evidence=False
+            )
+            fallback = self.fallback_handler.create_fallback(
+                reason=reason,
+                context=empty_ctx
             )
             return QueryResponse(
                 answer=fallback.message,
@@ -360,13 +373,20 @@ class HallucinationProofRAG:
                 raw_confidence=best_raw_confidence
             )
         
-        cited_sources = [
+        is_model_refusal = response.confidence_level.upper().startswith("REFUSED")
+        explicit_cited_sources = [
             s for s in context.sources
             if s.ref_id in response.citations_used
         ]
-        # If generation succeeded without fallback but the model omitted inline [ID] tags,
-        # surface the retrieved context sources so citations remain visible in main.py/UI.
-        if not cited_sources and context.sources and "cannot answer this" not in response.answer.lower():
+        citations_explicit = bool(explicit_cited_sources)
+
+        if is_model_refusal:
+            cited_sources = []
+            citations_explicit = True
+        elif explicit_cited_sources:
+            cited_sources = explicit_cited_sources
+        else:
+            # Surface retrieved chunks transparently without claiming the model explicitly cited them
             cited_sources = context.sources
 
         citations = []
@@ -387,9 +407,10 @@ class HallucinationProofRAG:
             answer=response.answer,
             citations=citations,
             confidence_level=response.confidence_level,
-            is_fallback=False,
-            fallback_reason=None,
-            raw_confidence=best_raw_confidence
+            is_fallback=is_model_refusal,
+            fallback_reason="model_refusal" if is_model_refusal else None,
+            raw_confidence=best_raw_confidence,
+            citations_explicit=citations_explicit
         )
 
     def _split_compound_query(self, query: str, max_subqueries: int = 3) -> list[str]:
@@ -534,9 +555,8 @@ if __name__ == "__main__":
             print(f"\n{response.answer}")
             
             if response.citations:
-                print(f"\n📚 Sources:")
+                print("\n📚 Sources:")
                 for cite in response.citations:
-                    
                     section_name = cite.get('section', 'General Rules')
                     print(f"  [{cite['ref']}] Document: {cite['document']} | Section: {section_name}")
                     
