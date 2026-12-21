@@ -1,0 +1,62 @@
+# General Financial Rules (GFR)
+
+## Rule 154: Purchase of Goods without Quotation
+Purchase of goods up to the value of Rs. 50,000 (Rupees Fifty Thousand only) on each
+occasion may be made without inviting quotations or bids on the basis of a certificate to
+be recorded by the competent authority in the prescribed format.
+
+## Rule 155: Purchase of Goods by Purchase Committee
+In case a certain item is not available on the GeM portal, purchase of goods costing
+above Rs. 50,000 and up to Rs. 5,00,000 (Rupees Five Lakhs only) on each occasion
+may be made on the recommendations of a duly constituted Local Purchase Committee
+consisting of three members of an appropriate level as decided by the Head of the
+Department.
+
+## Rule 149: Government e-Marketplace (GeM) Mandatory Procurement
+Procurement of common use goods and services by Ministries or Departments is
+mandatory for Goods or Services available on GeM. For purchases up to Rs. 50,000,
+direct purchase through any available supplier on GeM meeting quality and delivery
+requirements is permitted. For purchases above Rs. 50,000 and up to Rs. 10,00,000, procurement must be done through the GeM seller having the lowest price among at
+least three different manufacturers.
+
+## Rule 196: Disposal of Obsolete and Surplus IT Hardware
+Unserviceable or obsolete IT hardware (desktops, laptops, printers, and servers) must
+be certified by a Technical Condemnation Committee before disposal. Devices that
+have completed 5 years of active service and are declared beyond economical repair
+(BER) may be disposed of via authorized e-waste recyclers registered with the Central
+Pollution Control Board (CPCB). Hard drives and SSDs must be physically degaussed
+or shredded prior to handover to ensure zero data leakage.
+
+## Rule 210: Emergency Procurement Power of District Magistrates
+In the event of a declared natural disaster or public health emergency, the District
+Magistrate or Head of District Office is empowered to authorize emergency procurement
+of essential relief supplies up to Rs. 15,00,000 without prior tender, provided post-facto
+financial concurrence is obtained from the State Finance Department within 30 working
+days.
+
+# e-Office Guidelines
+
+## Section 1.1: Digital Signature Certificate (DSC) & eSign Mandate
+All electronic files (e-Files) moved for financial approval above Rs. 25,000 must be
+digitally signed using a Class-3 Digital Signature Certificate (DSC) or Aadhaar-based
+eSign. Unsigned green-sheet notings on financial files will be treated as draft remarks
+and shall not be valid for audit clearance.
+
+## Section 2.4: File Movement & Turnaround Time (TAT)
+To ensure timely citizen service delivery, routine administrative e-Files must not remain
+pending at any single desk for more than 3 working days. Urgent e-Files marked with a
+'Red Flag' (Priority) must be processed within 24 hours. If an officer is on leave for more than 2 days, they must activate the 'Auto-Forward / Link Officer' delegation feature in e-
+Office settings.
+
+## Section 3.2: VPN & Parichay Authentication Security
+Access to the e-Office portal outside the NICNET / State Wide Area Network (SWAN) is
+strictly permitted only through the official NIC VPN client combined with Parichay Two-Factor Authentication (2FA). Sharing Parichay credentials or OTPs with subordinate
+staff is a violation of the Information Security Policy and will result in immediate
+suspension of the user ID.
+
+## Section 4.0: Digitization & Weed-Out of Physical Receipts (Dak)
+Once a physical letter (Dak) is scanned at 200 DPI in PDF/A format, diarized in the e-
+Office Receipt module, and verified by the Central Registry Unit (CRU), the physical copy shall be retained in the CRU guard file for 6 months. After 6 months, non-statutory
+physical correspondence may be weeded out with the approval of the Section Officer.
+
+
