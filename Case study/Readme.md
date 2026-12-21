@@ -37,6 +37,8 @@ py -3.11 -m venv .venv
 # 2. Allow activation in this PowerShell window and activate
 Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
 .\.venv\Scripts\Activate.ps1
+for cmd
+.\.venv\Scripts\activate.bat
 
 # 3. Upgrade pip and install Python packages
 python -m pip install --upgrade pip
