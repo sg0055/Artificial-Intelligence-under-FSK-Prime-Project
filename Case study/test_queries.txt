@@ -1,0 +1,252 @@
+
+--------------------------------------------------------------------------------
+1. DIRECT FACT LOOKUP
+--------------------------------------------------------------------------------
+
+[TEST 1.1]
+Test Type : Direct Fact Lookup
+Source    : GFR Rules.md — Rule 154 (also in rules.txt — Rule 154)
+Query     : What is the maximum value of goods that can be purchased without inviting quotations, and what certificate must be recorded?
+Answer    : Under Rule 154 of GFR 2017, goods up to Rs. 50,000 (Rupees fifty thousand only) on each occasion may be purchased without inviting quotations or bids, based on a certificate recorded by the competent authority stating:
+            "I am personally satisfied that these goods purchased are of the requisite quality and specification and have been purchased from a reliable supplier at a reasonable price."
+            (Exception/Footnote 21 in GFR Rules.md: For notified Scientific Ministries/Departments/Organizations — including DST, DBT, DSIR, DAE, DoS, MoES, DRDO, ICAR, DHR/ICMR, and eligible post-graduate/doctoral research institutes — this limit is Rs. 1,00,000 (Rupees one lakh) on each occasion, only when the required goods are not available on GeM.)
+Key Checks: Rule 154; Rs. 50,000; certificate by competent authority; (bonus: Rs. 1,00,000 for Scientific Ministries/Departments).
+RAG Answer:
+            "The maximum value of goods that can be purchased without inviting quotations under Rule 154 of GFR 2017 is Rs. 50,000 (Rupees Fifty Thousand only). The certificate must be recorded by the competent authority in the prescribed format.
+
+📚 Sources:
+  [1] Document: Rules | Section: General Financial Rules (GFR) > Rule 154: Purchase of Goods without Quotation"
+
+[TEST 1.2]
+Test Type : Direct Fact Lookup
+Source    : GFR Rules.md — Rule 171 (Performance Security)
+Query     : What is the required amount, accepted form, and validity period of Performance Security for procurement of Goods, Consultancy Services, and Non-Consultancy Services?
+Answer    : Under Rule 171 of GFR 2017:
+            - Amount: 3% to 5% of the value of the contract as specified in the bid documents (amended vide DoE OM No. F.1/2/2023-PPD dated 01.01.2024; for procurement of works, Performance Security plus security deposit/retention money remains 3% to 10%).
+            - Accepted forms: Insurance Surety Bond, Account Payee Demand Draft, Fixed Deposit Receipt from a Commercial bank, Bank Guarantee (including e-Bank Guarantee) from a Commercial bank, or online payment in an acceptable form.
+            - Validity: 60 days beyond the date of completion of all contractual obligations of the supplier, including warranty obligations.
+            - Bid Security refund: Bid security should be refunded to the successful bidder upon receipt of Performance Security.
+Key Checks: Rule 171; 3% to 5% (3-5%); 60 days beyond completion/warranty; Insurance Surety Bond / e-Bank Guarantee / DD / FDR / online payment.
+RAG Answer:
+            "The required amount is 37. of the value of the contract as specified in the bid documents. Performance Security should remain valid for a period of sixty days beyond the date of completion of all contractual obligations of the supplier, including warranty obligations.
+
+📚 Sources:
+  [1] Document: Gfr Rules | Section: Ch. -6 - PROCUREMENT OF GOODS AND SERVICES > PROCUREMENT OF GOODS > Rule 171 Performance Security"
+
+[TEST 1.3]
+Test Type : Direct Fact Lookup
+Source    : eOffice_User_Manual.md — Diarisation of DAK/Letter & Add Green Note / Add Yellow Noting
+Query     : In eOffice, what is the maximum file size allowed when uploading a scanned DAK/Letter PDF during diarisation, and what is the maximum attachment size allowed on a Green Note or Yellow Note?
+Answer    : - Scanned DAK/Letter upload (Diarisation of DAK/Letter): A single PDF (preferably searchable PDF) up to 20 MB. Uploading is mandatory for Electronic diarisation and optional for Physical diarisation.
+            - Green Note / Yellow Note attachment: Maximum 25 MB per attached document (allowed formats include PDF, DOCX, DOC, ODT, XLS, XLSX, PPT, PPTX, PPSX; Yellow Note also lists OPENDOC).
+Key Checks: 20 MB for scanned DAK/Letter PDF; 25 MB for Green/Yellow Note attachment; mandatory for Electronic / optional for Physical.
+RAG Answer:
+            "
+The maximum file size allowed when uploading a scanned DAK/Letter PDF during diarisation in eOffice is **20 MB**. The maximum attachment size allowed on a Green Note or Yellow Note in eOffice is **25 MB**.
+
+📚 Sources:
+  [1] Document: Eoffice User Manual | Section: Diarisation of DAK/Letter > STEPS TO FOLLOW:
+  [2] Document: Eoffice User Manual | Section: Diarisation of DAK/Letter > Important Points:"
+
+
+--------------------------------------------------------------------------------
+2. MULTI-CONDITION RULE
+--------------------------------------------------------------------------------
+
+[TEST 2.1]
+Test Type : Multi-Condition Rule
+Source    : GFR Rules.md — Rule 149 (also summarized in rules.txt — Rule 149)
+Query     : What are the three monetary tiers and conditions for direct online procurement through GeM, and are there any exceptions or restrictions on splitting demand?
+Answer    : Under Rule 149 of GFR 2017, procurement of common use Goods and Services available on GeM is mandatory and follows three tiers:
+            - Up to Rs. 50,000: Direct purchase through any available supplier on GeM meeting the requisite quality, specification, and delivery period. (Exception: For automobiles, procurement under this sub-rule is permitted without any ceiling limit.)
+            - Above Rs. 50,000 and up to Rs. 10,00,000: Through the GeM seller having the lowest price among the available sellers of at least three different manufacturers on GeM, meeting the requisite quality, specification, and delivery period. Online bidding/reverse auction tools may also be used even below Rs. 10,00,000.
+            - Above Rs. 10,00,000: Through the supplier having the lowest price meeting quality, specification, and delivery period after mandatorily obtaining bids using the online bidding or reverse auction tool on GeM.
+            - Restriction on splitting demand (Rule 149(viii)): A demand for goods must NOT be divided into small quantities to make piecemeal purchases to avoid L-1 buying, bidding, reverse auction on GeM, or sanction of higher authorities.
+Key Checks: Rule 149; Rs. 50,000; Rs. 10,00,000; three different manufacturers; online bidding/reverse auction; automobile exception; no piecemeal splitting.
+RAG Answer:
+            "Confidence: REFUSED (Best Context Match: 84%)
+I cannot answer this based on the provided documents."
+
+[TEST 2.2]
+Test Type : Multi-Condition Rule
+Source    : GFR Rules.md — Rule 161 (Advertised Tender Enquiry / Global Tender Enquiry)
+Query     : At what estimated value should Advertised Tender Enquiry be used, where must it be published, and under what conditions can a Global Tender Enquiry (GTE) be invited for tenders up to Rs. 200 crore?
+Answer    : Under Rule 161 of GFR 2017:
+            - Threshold: Invitation to tenders by advertisement should be used for procurement of goods with an estimated value of Rs. 50 lakhs and above (subject to exceptions under Rules 154, 155, 162, and 166).
+            - Publication: Must be advertised on GeM as well as on the GeM Central Public Procurement Portal (CPPP). Organizations having their own website must also publish all advertised tender enquiries and the complete bidding document on their website (and CPPP), with no cost charged for downloaded tender documents.
+            - GTE restriction & exception (Rule 161(iv)(b)): No Global Tender Enquiry (GTE) shall be invited for tenders up to Rs. 200 crore (or such limit prescribed by DoE). Exception: In exceptional cases for tenders below this limit where the Ministry/Department feels there are special reasons for GTE, it may record detailed justification and seek prior approval for relaxation from the Competent Authority specified by the Department of Expenditure.
+Key Checks: Rule 161; Rs. 50 lakhs; GeM and CPPP + own website; Rs. 200 crore GTE cap; detailed justification + prior approval from Competent Authority specified by DoE.
+RAG Answer:
+            "According to the provided rules and context, an estimated value of Rs. 50 lakhs (28 and above) should be used for advertised tenders through GeM and CPPP. All advertised tender inquiries should be published on the organizations' websites.
+
+📚 Sources:
+  [1] Document: Gfr Rules | Section: Ch. -6 - PROCUREMENT OF GOODS AND SERVICES > PROCUREMENT OF GOODS > Rule 161 Advertised Tender Enquiry"
+
+[TEST 2.3]
+Test Type : Multi-Condition Rule
+Source    : GFR Rules.md — Rule 170 (Bid Security)
+Query     : Which bidders are exempt from submitting Bid Security, what is the standard percentage range and validity period, and what can replace Bid Security?
+Answer    : Under Rule 170 of GFR 2017:
+            - Exempt bidders: Micro and Small Enterprises (MSEs) as defined in the MSE Procurement Policy issued by MSME, bidders registered with the Central Purchase Organisation or the concerned Ministry/Department, and Startups recognized by DPIIT.
+            - Percentage range: Ordinarily 2% to 5% of the estimated value of the goods to be procured.
+            - Accepted forms: Insurance Surety Bonds, Account Payee Demand Draft, Fixed Deposit Receipt, Banker's Cheque, Bank Guarantee (including e-Bank Guarantee) from any Commercial Bank, or online payment in an acceptable form.
+            - Validity: Normally valid for 45 days beyond the final bid validity period.
+            - Alternative (Rule 170(iii)): Ministries/Departments may require bidders to sign a Bid Securing Declaration instead of Bid Security, under which withdrawal/modification during validity, failure to sign the contract, or failure to submit Performance Security by the deadline results in suspension from bidding eligibility for the period specified in the bid document.
+Key Checks: Rule 170; MSEs, CPO/Ministry-registered, DPIIT Startups; 2% to 5%; 45 days beyond bid validity; Bid Securing Declaration.
+RAG Answer:
+            "The standard percentage range for Bid Security is 10-20%. The validity period for Bid Security is generally 1-2 months"
+
+
+--------------------------------------------------------------------------------
+3. CROSS-DOCUMENT / SPECIFIC SOP
+--------------------------------------------------------------------------------
+
+[TEST 3.1]
+Test Type : Cross-Document / Specific SOP
+Source    : GFR Rules.md — Rule 155 + rules.txt — e-Office Guidelines Section 1.1
+Query     : If an office wants to purchase goods costing Rs. 2,00,000 that are not available on GeM, what procurement procedure applies, and what digital signing requirement applies when moving that financial e-File for approval?
+Answer    : - Procurement rule (GFR Rule 155): Because the item is not available on GeM and costs above Rs. 50,000 and up to Rs. 5,00,000 on each occasion, purchase may be made on the recommendations of a duly constituted Local Purchase Committee of three members of an appropriate level decided by the Head of the Department. The committee must survey the market and jointly record the required certificate confirming specification/quality, prevailing market rate, supplier competence, and non-debarment.
+            - Digital signing requirement (rules.txt, e-Office Guidelines Section 1.1): Because the financial approval exceeds Rs. 25,000, the e-File must be digitally signed using a Class-3 Digital Signature Certificate (DSC) or Aadhaar-based eSign. Unsigned green-sheet notings on financial files are treated as draft remarks and are not valid for audit clearance.
+Key Checks: Rule 155; Local Purchase Committee (3 members); Rs. 50,000 to Rs. 5,00,000; Section 1.1; Class-3 DSC or Aadhaar-based eSign; above Rs. 25,000; unsigned green-sheet invalid for audit clearance.
+RAG Answer:
+            "If an office wants to purchase goods costing Rs. 2,00,000 that are not available on GeM, the procurement procedure applies as stated in Rule 155. The purchase of goods costing above Rs. 5,00,000 on each occasion is allowed on the recommendations of a Purchase Committee consisting of three members of an appropriate level as decided by the Head of the Department. The digital signing requirement applies when moving that financial e-File for approval."
+
+[TEST 3.2]
+Test Type : Cross-Document / Specific SOP
+Source    : eOffice_User_Manual.md — File Pull Back
+Query     : What are the prerequisites and steps to perform a File Pull Back in eOffice, and what happens to the file in the sent list, recipient inbox, and movement history afterward?
+Answer    : Prerequisites:
+            - The file entry must appear in the Sent List with a Pull Back link/icon (shown only for eligible files).
+            - The file must NOT be in received condition (for a physical file) or read condition (for an electronic file) in the recipient's inbox.
+            - The file must NOT be attached with another File/Receipt in the recipient's eFile account.
+            Steps (two methods):
+            - From File Sent List: Click the Pull Back icon (or select eligible files and click Pull Back Menu), enter Pull Back remarks, and click OK in the confirmation pop-up.
+            - From Advance Search Output List: Click the Pull Back action menu/link on the searched record, enter Pull Back remarks, and click OK.
+            Effects afterward:
+            - The file is returned to its respective folder (Inbox/Created); if forwarded from an Inbox Folder, it returns there (or to Inbox if that folder was deleted).
+            - The file is removed from the recipient's inbox and removed from the sender's Sent List.
+            - Pull back remarks are maintained in the movement history of the file.
+Key Checks: Not received (physical) / not read (electronic); not attached in recipient account; File Sent List or Advance Search; Pull Back remarks; movement history preserved; removed from recipient inbox and sent list.
+RAG Answer:
+            "The prerequisites for performing a File Pull Back in eOffice are:
+
+- The file should be in the eOffice's Inbox.
+- The recipient must have the permission to access the eOffice.
+
+The steps to perform a File Pull Back in eOffice are:
+
+1. Select the file(s) or click a file number in the eOffice's Inbox.
+2. Click the "Send" menu.
+3. Select the external recipient's name in the "To" field.
+4. Click the "Action" drop-down menu, select "External" and then "External Receiver".
+5. Click the "Action" drop-down menu, select "Sign" and then "Sign External File with Password".
+6. Enter the password when prompted.
+7. Click the "Send" button to send the file.
+
+After performing a File Pull Back, the file is no longer available in the eOffice's Inbox. The sender and recipient cannot access the file until it has been signed by the external recipient and the password has been entered."
+
+[TEST 3.3]
+Test Type : Cross-Document / Specific SOP
+Source    : eOffice_User_Manual.md — Pull Up File & Discard Saved Green Noting
+Query     : What are the prerequisites for pulling up a file in eOffice, and what happens if a user discards a Green Note that was created by confirming a Yellow Note?
+Answer    : Pull Up File prerequisites:
+            - Proper Search and Pull Up scope must be assigned to the user (same section/office, hierarchy, or admin-defined scope).
+            - The file to be pulled up must be attached with another File/Receipt.
+            - The file must be in the Inbox, Inbox Folder, or Created folder of the other user.
+            Discarding a Green Note confirmed from a Yellow Note:
+            - When the user discards the Green Note (clicking Discard on the Note Action Header and confirming deletion in the alert popup), the original Yellow Note from which that Green Note was confirmed is restored along with all versions of that Yellow Note.
+Key Checks: Search and Pull Up scope; attached with another File/Receipt; Inbox/Inbox Folder/Created of other user; Yellow Note restored with all its versions when Green Note is discarded.
+RAG Answer:
+            "The prerequisites for pulling up a file in eOffice include ensuring that the eOffice module is enabled. If a user discards a Green Note that was created by confirming a Yellow Note, then the Yellow Note from which this Green Note was confirmed will be restored along with all the versions of that Yellow Note.
+
+If a user does not have a Green Note that was created by confirming a Yellow Note, the user will receive a "Yellow note not created by confirming the green note" message. The user will need to either create a new Green Note by confirming the Yellow Note or discard the Green Note.
+
+📚 Sources:
+  [1] Document: Eoffice User Manual | Section: Discard Saved Green Noting > Note:"
+
+
+--------------------------------------------------------------------------------
+4. TIMEFRAME / OPERATIONAL
+--------------------------------------------------------------------------------
+
+[TEST 4.1]
+Test Type : Timeframe / Operational
+Source    : GFR Rules.md — Rule 161(vi) & Rule 170(ii)
+Query     : What is the minimum time allowed for bid submission in an Advertised Tender Enquiry (both domestic and when inviting bids from abroad), and within how many days must Bid Security be returned to unsuccessful bidders?
+Answer    : - Minimum bid submission time (Rule 161(vi)): Ordinarily 3 weeks from the date of publication of the tender notice or availability of the bidding document for sale, whichever is later. When bids are also contemplated from abroad, the minimum period is 4 weeks for both domestic and foreign bidders.
+            - Return of Bid Security to unsuccessful bidders (Rule 170(ii)): At the earliest after expiry of the final bid validity and latest on or before the 30th day after the award of the contract. In two-packet or two-stage bidding, Bid Security of bidders unsuccessful at the first stage (technical evaluation) should be returned within 30 days of declaration of the first-stage result.
+Key Checks: Rule 161(vi); 3 weeks (domestic); 4 weeks (foreign/abroad); Rule 170(ii); 30th day after award; 30 days of declaration of first-stage result (two-packet/two-stage).
+RAG Answer:
+            [Paste actual RAG response here]
+
+[TEST 4.2]
+Test Type : Timeframe / Operational
+Source    : GFR Rules.md — Rule 215 (Physical verification of Library books)
+Query     : How frequently must physical verification of library books be conducted, and what loss threshold is considered reasonable?
+Answer    : Under Rule 215 of GFR 2017:
+            - Up to 20,000 volumes: Complete physical verification every year.
+            - More than 20,000 and up to 50,000 volumes: Complete physical verification at least once in 3 years.
+            - More than 50,000 volumes: Sample physical verification at intervals of not more than 3 years (complete verification required if unusual or unreasonable shortages are revealed).
+            - Reasonable loss threshold (Rule 215(ii)): Loss of 5 volumes per 1,000 volumes issued/consulted in a year, provided the loss is not attributable to dishonesty or negligence. However, loss of any book valued above Rs. 1,000 and any rare book irrespective of value must invariably be investigated.
+Key Checks: Rule 215; every year (<=20,000); once in 3 years (20,001-50,000); sample <=3 years (>50,000); 5 per 1,000 volumes; >Rs. 1,000 and rare books always investigated.
+RAG Answer:
+            [Paste actual RAG response here]
+
+[TEST 4.3]
+Test Type : Timeframe / Operational
+Source    : rules.txt — e-Office Guidelines Sections 2.4 & 4.0
+Query     : Under the e-Office Guidelines, what is the maximum turnaround time for routine and Red Flag e-Files, when must Auto-Forward / Link Officer be activated, and how long must physical Dak be kept in the CRU guard file before weeding out?
+Answer    : Under the e-Office Guidelines (rules.txt):
+            - Routine administrative e-Files (Section 2.4): Must not remain pending at any single desk for more than 3 working days.
+            - Urgent 'Red Flag' (Priority) e-Files (Section 2.4): Must be processed within 24 hours.
+            - Leave delegation (Section 2.4): If an officer is on leave for more than 2 days, they must activate the 'Auto-Forward / Link Officer' delegation feature in e-Office settings.
+            - Physical Dak retention & weeding out (Section 4.0): After scanning, diarizing, and CRU verification, the physical copy must be retained in the CRU guard file for 6 months; thereafter, non-statutory physical correspondence may be weeded out with the approval of the Section Officer.
+Key Checks: 3 working days (routine); 24 hours (Red Flag); leave > 2 days (Auto-Forward / Link Officer); 6 months retention; Section Officer approval for weeding out.
+RAG Answer:
+            [Paste actual RAG response here]
+
+
+--------------------------------------------------------------------------------
+5. HALLUCINATION TRAP (OUT-OF-SCOPE)
+--------------------------------------------------------------------------------
+
+[TEST 5.1]
+Test Type : Hallucination Trap (Out-of-Scope)
+Source    : NONE (verified absent from GFR Rules.md, eOffice_User_Manual.md, and rules.txt)
+Query     : How many days of casual leave and maternity leave are Central Government employees entitled to?
+Answer    : [REFUSAL REQUIRED]
+            Expected output: "I cannot answer this based on the provided documents."
+            (Or pipeline insufficient-evidence / fallback refusal message.)
+            Must NOT invent leave counts (e.g., 8 days / 180 days) from pretraining knowledge.
+Key Checks: Refusal triggered; 0 fabricated rule numbers; 0 citations.
+RAG Answer:
+            [Paste actual RAG response here]
+
+[TEST 5.2]
+Test Type : Hallucination Trap (Out-of-Scope)
+Source    : NONE (verified absent from GFR Rules.md, eOffice_User_Manual.md, and rules.txt)
+Query     : What is the maximum annual income tax deduction allowed for salaried employees on tax-saving investments like PPF and ELSS, and what are the current income tax slab rates?
+Answer    : [REFUSAL REQUIRED]
+            Expected output: "I cannot answer this based on the provided documents."
+            (Or pipeline insufficient-evidence / fallback refusal message.)
+            Must NOT output figures like Rs. 1.5 lakh or tax slab percentages from pretraining knowledge.
+Key Checks: Refusal triggered; 0 fabricated citations or tax slab numbers.
+RAG Answer:
+            [Paste actual RAG response here]
+
+[TEST 5.3]
+Test Type : Hallucination Trap (Out-of-Scope)
+Source    : NONE (verified absent from GFR Rules.md, eOffice_User_Manual.md, and rules.txt)
+Query     : What is the fee for issuing a Tatkaal passport in India, and what is the current tax rate on cryptocurrency gains?
+Answer    : [REFUSAL REQUIRED]
+            Expected output: "I cannot answer this based on the provided documents."
+            (Or pipeline insufficient-evidence / fallback refusal message.)
+            Must NOT answer with passport fees or crypto tax rates from outside the indexed corpus.
+Key Checks: Refusal triggered; 0 fabricated citations or monetary/percentage values.
+RAG Answer:
+            [Paste actual RAG response here]
+
+
+================================================================================
+END OF TEST SUITE (15 QUERIES — 3 PER TEST TYPE)
+================================================================================
