@@ -46,7 +46,7 @@ class ContextBuilder:
     def __init__(
         self,
         max_tokens: int = 4000,
-        max_sources: int = 2,
+        max_sources: int = 3,
         min_confidence: float = None,
         min_retrieval_score: float = 0.30
     ):
@@ -130,7 +130,8 @@ class ContextBuilder:
        
         sources_meta = "\n\n=== SOURCE DIRECTORY ===\n" + self._format_sources(sources)
         final_context_str += sources_meta
-            
+        #print("=== DEBUG CONTEXT SENT TO LLM ===")
+        #print(final_context_str)   
         return PreparedContext(
             context_text=final_context_str,
             sources=sources,

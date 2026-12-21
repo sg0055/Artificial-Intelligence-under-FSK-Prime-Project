@@ -36,6 +36,17 @@ class TextNormalizer:
         # Drop Table-of-Contents dot-leader lines (e.g. "Topic ......... 42") and empty TOC headers
         text = re.sub(r'^.*(?:\.\s*){6,}.*$', '', text, flags=re.MULTILINE)
         text = re.sub(r'^#{1,6}\s*Table of Contents\s*$', '', text, flags=re.MULTILINE | re.IGNORECASE)
+
+        # Strip inline PDF footnote markers after amended-text brackets (e.g. "(3-5%)] 37 ." -> "(3-5%)].")
+        text = re.sub(r'\]\s*\d{1,3}(?=\s*(?:[.,;:)]|$|\s))', ']', text)
+        # Handle unclosed amended-text brackets where OCR/Docling dropped "]" (e.g. "[Rs. 50 lakhs (Rupees Fifty Lakh) 28 and")
+        text = re.sub(
+            r'(\[[^\]]*\))\s*\d{1,3}(\s+(?:and|or|of|for|in|to|as|by|on|at)\b)',
+            r'\1\2',
+            text
+        )
+        # Remove stray space before punctuation left after footnote marker removal
+        text = re.sub(r'\]\s+([.,;:])', r']\1', text)
           
         text = text.replace('<br>', ' ')
         text = text.replace('|', ' | ')

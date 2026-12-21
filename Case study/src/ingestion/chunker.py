@@ -53,7 +53,7 @@ class SemanticChunker:
         self.recursive_splitter = RecursiveCharacterTextSplitter(
             chunk_size=chunk_size,
             chunk_overlap=chunk_overlap,
-            separators=["\n\n", "\n", " ", ""]
+            separators=["\n\n", "\n", ". ", " ", ""]
         )
 
     def _normalize_header_hierarchy(self, text: str) -> str:

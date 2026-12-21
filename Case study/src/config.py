@@ -49,8 +49,8 @@ class ConfidenceConfig(BaseSettings):
 
 class ChunkingConfig(BaseSettings):
     """Configuration for document chunking."""
-    chunk_size: int = 512
-    chunk_overlap: int = 64
+    chunk_size: int = 1000
+    chunk_overlap: int = 150
     min_chunk_size: int = 100
     
 
@@ -65,7 +65,7 @@ class CacheConfig(BaseSettings):
 class LLMConfig(BaseSettings):
     """LLM configuration for local Ollama generation."""
 
-    model_name: str = Field(default="qwen2.5:0.5b-instruct", alias="OLLAMA_MODEL")
+    model_name: str = Field(default="qwen2.5:1.5b-instruct", alias="OLLAMA_MODEL")
     temperature: float = 0.1
     max_tokens: int = 1000
 

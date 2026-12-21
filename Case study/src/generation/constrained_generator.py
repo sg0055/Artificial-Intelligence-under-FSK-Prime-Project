@@ -4,10 +4,11 @@ LLM generation with strict constraints to prevent hallucination.
 """
 
 from dataclasses import dataclass
-import subprocess
-import shutil
+import json
 import re
 import os
+import urllib.error
+import urllib.request
 from loguru import logger
 
 from src.config import settings
@@ -22,34 +23,17 @@ class GeneratedResponse:
     tokens_used: int
     peak_score: float            
     
-CONSTRAINED_SYSTEM_PROMPT = """You are a precise compliance and operations assistant specializing in Central Government administrative, financial, and operational manuals (such as General Financial Rules 2017, Swamy's Handbook, and eOffice User Manuals).
-
-Answer the user's question using ONLY the information provided in the Context below. 
+CONSTRAINED_SYSTEM_PROMPT = """You are a Central Government rules assistant. Answer using ONLY the Context below.
 
 Context:
 {context}
 
-CRITICAL INSTRUCTIONS:
-1. RULE & SOURCE CITATION (MANDATORY): 
-   - Explicitly name the exact Rule number, Section, Chapter, Office Memorandum (OM), or Module/Feature mentioned in the text (e.g., "Under Rule 149 of GFR 2017..." or "In the eOffice Receipt module...").
-   - In addition to naming the rule or section, append the context source ID in brackets at the end of EVERY factual sentence (e.g., "...must be procured through GeM [1].").
-   - If a chunk does not explicitly state a rule number, rely solely on the bracketed source ID [ID]—never guess or invent a rule number.
-
-2. PRESERVE EXACT FIGURES & CONDITIONS:
-   - Quote monetary thresholds, time limits, percentages, and authority levels verbatim from the context. Do not round numbers or generalize conditions.
-   - If the context contains exceptions or provisos (e.g., "Provided that..."), include them clearly.
-
-3. FORMATTING FOR CLARITY:
-   - Start with a direct, one-sentence answer to the core question.
-   - Use bullet points for conditions, thresholds, or step-by-step procedures; use a cohesive paragraph only for simple definitions.
-
-4. OCR & ARTIFACT HANDLING:
-   - The context may contain PDF extraction or OCR errors (broken words, stray headers, table formatting artifacts). Silently reconstruct the intended administrative meaning without mentioning the text quality.
-
-5. STRICT BOUNDARIES & NO HALLUCINATION:
-   - Output ONLY the final answer. Do not include preambles, meta-commentary, or reasoning steps (never write sentences like "The clause is relevant to the context because..." or "The user is seeking information about...").
-   - Only cite [ID]s present in the Context. 
-   - If the Context lacks the specific rule or information needed to answer accurately, output exact text: "I cannot answer this based on the provided documents."
+STRICT RULES:
+1. NO MERGING: Keep separate scenarios on separate bullet points. Never apply a number or time limit from one condition to another condition.
+2. EXACT TRIGGERS: Whenever you state a number or days/weeks, write the exact condition and event that triggers it (e.g., "45 days beyond bid validity" vs "30th day after award of contract").
+3. MISSING PARTS: If the user asks about two scenarios (e.g., domestic and abroad) and the Context only mentions one, state the one found and explicitly write "Not specified in the provided context" for the missing one.
+4. CITATIONS: Name the Rule/Section if stated in the text, and add the source ID [1] at the end of every sentence.
+5. NO FILLER: Output ONLY the bulleted answer. Do not write an introductory summary sentence. If the answer is completely missing from Context, output ONLY: "I cannot answer this based on the provided documents."
 """
 
 
@@ -60,13 +44,18 @@ class ConstrainedGenerator:
         self,
         model_name: str = None,
         temperature: float = None,
-        max_tokens: int = None
+        max_tokens: int = None,
+        base_url: str = None
     ):
-        self.temperature = temperature or settings.llm.temperature
-        self.max_tokens = max_tokens or settings.llm.max_tokens
-
-        if shutil.which("ollama") is None:
-            raise RuntimeError("Ollama CLI not found on PATH.")
+        self.temperature = (
+            temperature if temperature is not None else settings.llm.temperature
+        )
+        self.max_tokens = (
+            max_tokens if max_tokens is not None else settings.llm.max_tokens
+        )
+        self.base_url = (
+            base_url or settings.embedding.ollama_base_url
+        ).rstrip("/")
 
         self.ollama_model = (
             model_name
@@ -88,9 +77,8 @@ class ConstrainedGenerator:
         if not context.sufficient_evidence:
             return self._generate_insufficient_response(query, context, peak_score)
 
-        answer = self._call_ollama(self._build_ollama_prompt(query, context))
+        answer, tokens_used = self._call_ollama(self._build_ollama_prompt(query, context))
         answer = self._clean_answer(answer)
-        tokens_used = 0
 
 
 
@@ -156,22 +144,41 @@ class ConstrainedGenerator:
     def _build_ollama_prompt(self, query: str, context: PreparedContext) -> str:
         return f"{CONSTRAINED_SYSTEM_PROMPT.format(context=context.context_text)}\n\n**Question:** {query}"
 
-    def _call_ollama(self, prompt: str) -> str:
-        # Pass prompt via stdin to avoid Windows command-line length limits on large RAG contexts.
-        command = ["ollama", "run", self.ollama_model]
+    def _call_ollama(self, prompt: str) -> tuple[str, int]:
+        """Call Ollama's HTTP /api/generate endpoint so temperature, num_predict, and token counts apply."""
+        payload = {
+            "model": self.ollama_model,
+            "prompt": prompt,
+            "stream": False,
+            "options": {
+                "temperature": self.temperature,
+                "num_predict": self.max_tokens,
+            },
+        }
+        data = json.dumps(payload).encode("utf-8")
+        req = urllib.request.Request(
+            f"{self.base_url}/api/generate",
+            data=data,
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
         try:
-            result = subprocess.run(
-                command,
-                input=prompt,
-                capture_output=True,
-                text=True,
-                check=True,
-                encoding="utf-8"
-            )
-            return result.stdout.strip() if result.stdout.strip() else "No response generated."
-        except subprocess.CalledProcessError as err:
-            logger.error("Ollama generation failed: {}", err.stderr.strip() if err.stderr else err)
-            raise
+            with urllib.request.urlopen(req, timeout=180) as resp:
+                body = json.loads(resp.read().decode("utf-8"))
+        except urllib.error.HTTPError as err:
+            detail = err.read().decode("utf-8", errors="ignore")
+            logger.error("Ollama generation failed ({}): {}", err.code, detail)
+            raise RuntimeError(f"Ollama generation failed ({err.code}): {detail}") from err
+        except urllib.error.URLError as err:
+            logger.error("Could not connect to Ollama at {}: {}", self.base_url, err)
+            raise RuntimeError(
+                f"Could not connect to Ollama at {self.base_url}. Ensure Ollama is running and "
+                f"`ollama pull {self.ollama_model}` has been run."
+            ) from err
+
+        text = (body.get("response") or "").strip()
+        tokens_used = int(body.get("prompt_eval_count", 0) or 0) + int(body.get("eval_count", 0) or 0)
+        return (text if text else "No response generated."), tokens_used
 
     def _generate_insufficient_response(
         self,

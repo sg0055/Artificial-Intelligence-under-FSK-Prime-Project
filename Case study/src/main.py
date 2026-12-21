@@ -4,6 +4,7 @@ Main RAG pipeline integrating all components.
 """
 
 import json
+import re
 from pathlib import Path
 from dataclasses import dataclass
 from typing import Optional
@@ -88,7 +89,7 @@ class HallucinationProofRAG:
         # Generation
         self.context_builder = ContextBuilder()
         self.generator = ConstrainedGenerator()
-        self.citation_validator = CitationValidator(require_all_claims_cited=False)
+        self.citation_validator = CitationValidator(require_all_claims_cited=True)
         self.fallback_handler = FallbackHandler()
         
         # Infrastructure
@@ -97,9 +98,25 @@ class HallucinationProofRAG:
         
         self._load_chunk_store()
         self._load_indexes()
+        self._seed_deduplicators()
         
         logger.info("RAG pipeline initialized")
         
+    def _seed_deduplicators(self):
+        """Restore persisted file and chunk hashes so cross-document deduplication works across restarts."""
+        known_hashes = {}
+        for doc_id, versions in self.version_manager._versions.items():
+            for v in versions:
+                known_hashes[v.file_hash] = doc_id
+        self.doc_deduplicator.load_existing_hashes(known_hashes)
+        self.chunk_deduplicator.register_existing_chunks(list(self.chunk_store.values()))
+        if known_hashes or self.chunk_store:
+            logger.info(
+                "Seeded deduplicators: {} document hashes, {} chunks",
+                len(known_hashes),
+                len(self.chunk_store)
+            )
+
     def _load_indexes(self):
         """Load existing indexes from disk."""
         if self.bm25_index.load_index():
@@ -189,11 +206,23 @@ class HallucinationProofRAG:
         logger.info(f"Created {len(chunks)} chunks")
         
         
-        chunks, dedup_result = self.chunk_deduplicator.deduplicate(chunks)
+        chunks, dedup_result = self.chunk_deduplicator.deduplicate(
+            chunks,
+            cross_document=True
+        )
         logger.info(
             f"Deduplication: {dedup_result.exact_duplicates} exact, "
             f"{dedup_result.near_duplicates} near duplicates removed"
         )
+
+        if not chunks:
+            logger.info(f"All chunks in {file_path.name} were duplicates; skipping indexing")
+            return {
+                'status': 'duplicate',
+                'existing_doc_id': None,
+                'chunks_created': 0,
+                'duplicates_removed': dedup_result.exact_duplicates + dedup_result.near_duplicates
+            }
         
         
         for chunk in chunks:
@@ -286,20 +315,20 @@ class HallucinationProofRAG:
             chunk_store=self.chunk_store
         )
         
-        initial_results = retriever.retrieve(
-            query, 
-            top_k=settings.retrieval.initial_candidates
-        )
-        
-        reranked = self.reranker.rerank(
-            query, 
-            initial_results,
-            top_k=settings.reranker.top_k
-        )
-        
-        scored_results = self.confidence_scorer.score_results(
-            reranked, 
-            query
+        sub_queries = self._split_compound_query(query)
+        if len(sub_queries) > 1:
+            logger.info("Split compound query into {} sub-queries: {}", len(sub_queries), sub_queries)
+            per_query_scored = [
+                self._retrieve_and_score(retriever, sq)
+                for sq in sub_queries
+            ]
+            scored_results = self._merge_scored_results(per_query_scored)
+        else:
+            scored_results = self._retrieve_and_score(retriever, query)
+
+        best_raw_confidence = max(
+            (getattr(s.confidence, 'overall_confidence', 0.0) for s in scored_results),
+            default=0.0
         )
         
         context = self.context_builder.build_context(scored_results, query)
@@ -328,7 +357,7 @@ class HallucinationProofRAG:
                 confidence_level="insufficient",
                 is_fallback=True,
                 fallback_reason=fallback_reason.value,
-                raw_confidence=scored_results[0].confidence.overall_confidence if scored_results else 0.0
+                raw_confidence=best_raw_confidence
             )
         
         cited_sources = [
@@ -360,8 +389,77 @@ class HallucinationProofRAG:
             confidence_level=response.confidence_level,
             is_fallback=False,
             fallback_reason=None,
-            raw_confidence=scored_results[0].confidence.overall_confidence if scored_results else 0.0
+            raw_confidence=best_raw_confidence
         )
+
+    def _split_compound_query(self, query: str, max_subqueries: int = 3) -> list[str]:
+        """Split a multi-intent question into standalone sub-queries without calling the LLM."""
+        cleaned = (query or "").strip()
+        if not cleaned:
+            return []
+
+        # First split on explicit question-mark boundaries if multiple questions are present
+        if cleaned.count("?") >= 2:
+            raw_parts = [p.strip() for p in cleaned.split("?") if p.strip()]
+        else:
+            # Split on clause joins that introduce a new question/topic
+            split_pattern = re.compile(
+                r',\s+and\s+(?=(?:what|which|how|when|where|who|within|are|is|can|must|under|for|if|in\s+what)\b)',
+                re.IGNORECASE
+            )
+            raw_parts = [p.strip(" ,;") for p in split_pattern.split(cleaned) if p.strip()]
+
+        valid_parts = []
+        for part in raw_parts:
+            if len(part.split()) < 4:
+                continue
+            part = part[0].upper() + part[1:] if len(part) > 1 else part.upper()
+            if not part.endswith("?"):
+                part += "?"
+            valid_parts.append(part)
+
+        if len(valid_parts) < 2:
+            return [cleaned]
+
+        return valid_parts[:max_subqueries]
+
+    def _retrieve_and_score(self, retriever: HybridRetriever, query: str) -> list:
+        """Run hybrid retrieval, reranking, and confidence scoring for a single query."""
+        initial_results = retriever.retrieve(
+            query,
+            top_k=settings.retrieval.initial_candidates
+        )
+        reranked = self.reranker.rerank(
+            query,
+            initial_results,
+            top_k=settings.reranker.top_k
+        )
+        return self.confidence_scorer.score_results(reranked, query)
+
+    def _merge_scored_results(self, per_query_scored: list[list]) -> list:
+        """Interleave scored results round-robin across sub-queries so every sub-query gets top context slots."""
+        merged = []
+        index_by_chunk_id: dict[str, int] = {}
+        max_len = max((len(items) for items in per_query_scored), default=0)
+
+        for rank in range(max_len):
+            for items in per_query_scored:
+                if rank >= len(items):
+                    continue
+                candidate = items[rank]
+                chunk_id = candidate.result.chunk.chunk_id
+                cand_conf = getattr(candidate.confidence, 'overall_confidence', 0.0)
+
+                if chunk_id in index_by_chunk_id:
+                    existing_idx = index_by_chunk_id[chunk_id]
+                    existing_conf = getattr(merged[existing_idx].confidence, 'overall_confidence', 0.0)
+                    if cand_conf > existing_conf:
+                        merged[existing_idx] = candidate
+                else:
+                    index_by_chunk_id[chunk_id] = len(merged)
+                    merged.append(candidate)
+
+        return merged
         
     def get_health_status(self) -> dict:
         """Get system health metrics."""
