@@ -56,7 +56,7 @@ Pull the Ollama embedding and chat models before running ingestion or queries:
 ollama pull qllama/bge-large-en-v1.5
 
 # Generation LLM (default; configurable via OLLAMA_MODEL)
-ollama pull qwen2.5:0.5b-instruct
+ollama pull qwen2.5:1.5b-instruct
 
 # Verify installed models
 ollama list
@@ -79,7 +79,7 @@ All model names and thresholds are centralized in [`src/config.py`](src/config.p
 | **Embeddings** | Dense vector indexing & query encoding | `qllama/bge-large-en-v1.5` (`1024`-dim, L2-normalized) | Local Ollama (`/api/embed`) | `EmbeddingConfig` |
 | **Lexical Search** | Exact keyword / rule-number matching | `BM25Okapi` (`rank_bm25`) | Local Python | `RetrievalConfig` |
 | **Cross-Encoder Reranker** | Deep query-passage relevance scoring | `cross-encoder/ms-marco-MiniLM-L-6-v2` *(auto-downloaded from HuggingFace on first run)* | Local PyTorch (CPU/CUDA) | `RerankerConfig` |
-| **Answer Generation** | Grounded answer & inline `[ID]` citations | `qwen2.5:0.5b-instruct` (`temperature=0.1`) | Local Ollama (`ollama run`) | `LLMConfig` |
+| **Answer Generation** | Grounded answer & inline `[ID]` citations | `qwen2.5:1.5b-instruct` (`temperature=0.0`) | Local Ollama (`/api/generate`) | `LLMConfig` |
 
 ---
 
